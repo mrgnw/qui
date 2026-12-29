@@ -76,6 +76,7 @@ type Config struct {
 	OIDCClientSecret        string `toml:"oidcClientSecret" mapstructure:"oidcClientSecret"`
 	OIDCRedirectURL         string `toml:"oidcRedirectUrl" mapstructure:"oidcRedirectUrl"`
 	OIDCDisableBuiltInLogin bool   `toml:"oidcDisableBuiltInLogin" mapstructure:"oidcDisableBuiltInLogin"`
+	OIDCAutoRedirect        bool   `toml:"oidcAutoRedirect" mapstructure:"oidcAutoRedirect"`
 	OIDCAllowedSubject      string `toml:"oidcAllowedSubject" mapstructure:"oidcAllowedSubject"`
 	OIDCAllowedEmail        string `toml:"oidcAllowedEmail" mapstructure:"oidcAllowedEmail"`
 

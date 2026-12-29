@@ -16,6 +16,7 @@ import { Logo } from "@/components/ui/Logo"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/hooks/useAuth"
+import { useOIDCRedirect } from "@/hooks/useOIDCRedirect"
 import { navigateAfterAuth } from "@/lib/add-intent"
 import { api } from "@/lib/api"
 import { themeArea } from "@/lib/theme-areas"
@@ -23,16 +24,24 @@ import { useQuery } from "@tanstack/react-query"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import { Fingerprint, Loader2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
 
 export function Login() {
   const { t } = useTranslation("auth")
   const navigate = useNavigate()
-  const { login, isLoggingIn, loginError, setIsAuthenticated, isAuthenticated, isLoading } = useAuth()
+  const { login, isLoggingIn, loginError, setIsAuthenticated, isAuthenticated, isLoading, isCheckingAuth, serverUnreachable } = useAuth()
 
   const [callbackFailed, setCallbackFailed] = useState(false)
+  const callbackCheckStarted = useRef(false)
+  const search = new URLSearchParams(window.location.search)
+  const providerError = search.has("error")
+  const code = search.get("code")
+  const state = search.get("state")
+  const isCallback = code !== null && state !== null
+  const finishingSignIn = Boolean(code && state) && !providerError && !callbackFailed
+  const skipAutoRedirect = search.get("autoRedirect") === "0" || isCallback || providerError || callbackFailed
   const { data: setupRequired, isPending: setupCheckPending } = useQuery({
     queryKey: ["setup-required"],
     queryFn: () => api.checkSetupRequired(),
@@ -50,6 +59,7 @@ export function Login() {
   } = useQuery({
     queryKey: ["oidc-config"],
     queryFn: () => api.getOIDCConfig(),
+    enabled: !finishingSignIn,
     staleTime: Infinity,
     retry: false,
     refetchOnWindowFocus: false,
@@ -73,11 +83,8 @@ export function Login() {
       return
     }
 
-    const urlParams = new URLSearchParams(window.location.search)
-    const code = urlParams.get("code")
-    const state = urlParams.get("state")
-
-    if (code && state) {
+    if (finishingSignIn && !callbackCheckStarted.current) {
+      callbackCheckStarted.current = true
       api.validate().then(() => {
         setIsAuthenticated(true)
         navigateAfterAuth(navigate, "/")
@@ -86,7 +93,12 @@ export function Login() {
         toast.error(error.message || t("login.oidcFailed"))
       })
     }
-  }, [setupRequired, navigate, setIsAuthenticated, isAuthenticated, isLoading, t])
+  }, [setupRequired, navigate, setIsAuthenticated, isAuthenticated, isLoading, finishingSignIn, t])
+
+  const signedOut = !isLoading && !isCheckingAuth && !isAuthenticated && !serverUnreachable
+  const canAutoRedirect = signedOut && !isLoggingIn && setupRequired === false && !skipAutoRedirect &&
+    !oidcConfigFailed && !isFetchingOIDCConfig && oidcConfig?.enabled && !oidcConfig.providerUnavailable && oidcConfig.autoRedirect
+  const redirectToOIDC = useOIDCRedirect(canAutoRedirect ? oidcConfig.authorizationUrl : undefined)
 
   const form = useForm({
     defaultValues: {
@@ -107,12 +119,10 @@ export function Login() {
       config = (await refetchOIDCConfig()).data
     }
     if (config?.enabled && config.authorizationUrl) {
-      window.location.href = config.authorizationUrl
+      redirectToOIDC(config.authorizationUrl)
     }
   }
 
-  const callbackParams = new URLSearchParams(window.location.search)
-  const finishingSignIn = Boolean(callbackParams.get("code") && callbackParams.get("state")) && !callbackFailed
   const waiting = finishingSignIn || oidcConfigPending || setupCheckPending || setupRequired === true
   const showBuiltInLogin = !oidcConfig?.enabled || !oidcConfig?.disableBuiltInLogin
   const showOIDC = oidcConfig?.enabled || oidcUnavailable

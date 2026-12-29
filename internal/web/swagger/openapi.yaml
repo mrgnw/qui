@@ -213,6 +213,93 @@ paths:
         '401':
           description: Not authenticated
 
+  /api/auth/oidc/config:
+    get:
+      tags:
+        - Authentication
+      summary: Prepare OIDC sign-in
+      description: Available when OIDC is enabled. Each successful request replaces the pending OIDC state and PKCE verifier (when applicable) for this browser session. Use the authorization URL from the same response.
+      security: []
+      responses:
+        '200':
+          description: OIDC authorization URL and login preferences
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, authorizationUrl, disableBuiltInLogin, autoRedirect, issuerUrl]
+                properties:
+                  enabled:
+                    type: boolean
+                  authorizationUrl:
+                    type: string
+                    format: uri
+                  disableBuiltInLogin:
+                    type: boolean
+                  autoRedirect:
+                    type: boolean
+                    default: false
+                    description: Whether the browser should automatically open the authorization URL for an eligible login visit. Independent of disableBuiltInLogin.
+                  issuerUrl:
+                    type: string
+                    format: uri
+        '404':
+          description: OIDC is disabled
+        '429':
+          description: Too many concurrent authentication requests
+        '500':
+          description: Failed to prepare OIDC sign-in
+        '503':
+          description: OIDC provider unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error, disableBuiltInLogin]
+                properties:
+                  error:
+                    type: string
+                  disableBuiltInLogin:
+                    type: boolean
+
+  /api/auth/oidc/callback:
+    get:
+      tags:
+        - Authentication
+      summary: Finish OIDC sign-in
+      description: Available when OIDC is enabled. The provider returns the browser here with the authorization code and state from sign-in.
+      security: []
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Signed in; redirect to the dashboard
+        '400':
+          description: Missing authorization code or missing or invalid state
+        '401':
+          description: Invalid identity token
+        '403':
+          description: The account is not allowed to sign in
+        '404':
+          description: OIDC is disabled
+        '429':
+          description: Too many concurrent authentication requests
+        '500':
+          description: Failed to complete OIDC sign-in
+        '502':
+          description: Failed to verify user information
+        '503':
+          description: OIDC provider unavailable
+
   /api/auth/pair:
     get:
       tags:

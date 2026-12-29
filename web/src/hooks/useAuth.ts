@@ -5,6 +5,7 @@
 
 import { navigateAfterAuth } from "@/lib/add-intent"
 import { api } from "@/lib/api"
+import { withBasePath } from "@/lib/base-url"
 import { clearBootCache } from "@/lib/boot-cache"
 import { clearBootPrefetch, setSignedInHint } from "@/lib/boot-prefetch"
 import { authUserQueryKey } from "@/lib/query-client"
@@ -79,9 +80,7 @@ export function useAuth() {
       setSignedInHint(false)
       clearBootCache()
       forgetToasts()
-      queryClient.setQueryData(authUserQueryKey, null)
-      queryClient.clear()
-      navigate({ to: "/login" })
+      window.location.replace(withBasePath("/login?autoRedirect=0"))
     },
   })
 

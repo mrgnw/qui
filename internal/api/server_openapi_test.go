@@ -6,6 +6,7 @@ package api
 import (
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"sort"
 	"strings"
 	"testing"
@@ -19,7 +20,17 @@ import (
 )
 
 func TestAllEndpointsDocumented(t *testing.T) {
-	server := NewServer(newTestDependencies(t))
+	provider := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(provider.Close)
+	deps := newTestDependencies(t)
+	cfg := deps.Config.Config
+	cfg.OIDCEnabled = true
+	cfg.OIDCIssuer = provider.URL
+	cfg.OIDCClientID = "test-client"
+	cfg.OIDCClientSecret = "test-secret"
+	cfg.OIDCRedirectURL = "http://localhost/api/auth/oidc/callback"
+	cfg.Publish()
+	server := NewServer(deps)
 	router, err := server.Handler()
 	require.NoError(t, err)
 

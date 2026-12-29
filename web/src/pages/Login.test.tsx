@@ -77,6 +77,24 @@ describe("Login", () => {
     expect(screen.queryByLabelText("login.usernameLabel")).toBeNull()
   })
 
+  it("keeps sign-in available when a callback URL includes a provider error", async () => {
+    server.use(
+      http.get("*/api/auth/oidc/config", () => HttpResponse.json({
+        enabled: true,
+        authorizationUrl: "https://provider.example.invalid/authorize",
+        autoRedirect: true,
+        disableBuiltInLogin: false,
+        issuerUrl: "https://provider.example.invalid",
+      })),
+      http.get("*/api/auth/validate", () => new Promise<never>(() => undefined))
+    )
+
+    renderLogin("/login?code=abc&state=def&error=access_denied")
+
+    expect(await screen.findByLabelText("login.usernameLabel")).toBeTruthy()
+    expect(screen.queryByText("login.signingIn")).toBeNull()
+  })
+
   it.each([
     ["an empty code", "/login?code=&state=abc"],
     ["an empty state", "/login?code=abc&state="],
