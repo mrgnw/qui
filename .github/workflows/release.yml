@@ -16,9 +16,6 @@ on:
       - "Makefile"
       - "**.md"
       - "documentation/**"
-  # A pull request starts the workflow for every change. The "changes" job
-  # skips the build and test jobs when only ignored files change. A skipped
-  # job reports success, so "Run tests" can be a required check.
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   schedule:
@@ -60,7 +57,7 @@ jobs:
 
   changes:
     name: Find code changes
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.files.outputs.code }}
