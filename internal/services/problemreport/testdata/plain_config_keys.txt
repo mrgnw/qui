@@ -28,6 +28,7 @@ logPath
 metricsEnabled
 metricsHost
 metricsPort
+oidcAutoRedirect
 oidcDisableBuiltInLogin
 oidcEnabled
 port

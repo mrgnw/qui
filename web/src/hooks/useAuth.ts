@@ -5,8 +5,10 @@
 
 import { navigateAfterAuth } from "@/lib/add-intent"
 import { api } from "@/lib/api"
+import { withBasePath } from "@/lib/base-url"
 import { clearBootCache } from "@/lib/boot-cache"
 import { clearBootPrefetch, setSignedInHint } from "@/lib/boot-prefetch"
+import { clearOIDCAutoRedirectAttempt } from "@/lib/oidc-auto-redirect"
 import { authUserQueryKey } from "@/lib/query-client"
 import { clearRecentToasts, forgetToasts } from "@/lib/toast-center"
 import type { User } from "@/types"
@@ -14,6 +16,11 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { useNavigate } from "@tanstack/react-router"
 
 const AUTH_CHECK_RETRIES = 3
+
+function recordSignIn(): void {
+  setSignedInHint(true)
+  clearOIDCAutoRedirectAttempt()
+}
 
 export function isSignedOutError(error: unknown): boolean {
   return error instanceof Error && "status" in error && (error.status === 401 || error.status === 403 || error.status === 428)
@@ -25,8 +32,12 @@ export function authUserQuery() {
     queryFn: async () => {
       try {
         const user = await api.checkAuth()
-        setSignedInHint(Boolean(user))
-        if (!user) clearBootCache()
+        if (user) {
+          recordSignIn()
+        } else {
+          setSignedInHint(false)
+          clearBootCache()
+        }
         return user
       } catch (error) {
         if (isSignedOutError(error)) {
@@ -53,7 +64,7 @@ export function useAuth() {
       api.login(username, password, rememberMe),
     onSuccess: (data) => {
       clearBootPrefetch()
-      setSignedInHint(true)
+      recordSignIn()
       queryClient.setQueryData(authUserQueryKey, data.user)
       queryClient.invalidateQueries({ queryKey: ["builtin-themes"] })
       navigateAfterAuth(navigate)
@@ -65,7 +76,7 @@ export function useAuth() {
       api.setup(username, password),
     onSuccess: (data) => {
       clearBootPrefetch()
-      setSignedInHint(true)
+      recordSignIn()
       queryClient.setQueryData(authUserQueryKey, data.user)
       queryClient.setQueryData(["setup-required"], false)
       queryClient.invalidateQueries({ queryKey: ["builtin-themes"] })
@@ -79,9 +90,7 @@ export function useAuth() {
       setSignedInHint(false)
       clearBootCache()
       forgetToasts()
-      queryClient.setQueryData(authUserQueryKey, null)
-      queryClient.clear()
-      navigate({ to: "/login" })
+      window.location.replace(withBasePath("/login?autoRedirect=0"))
     },
   })
 

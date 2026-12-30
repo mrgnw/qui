@@ -40,8 +40,15 @@ For the full mapping (TOML keys + environment variables + defaults), see [Config
 | `QUI__OIDC_CLIENT_SECRET_FILE` | Path to a file that contains the client secret. This setting overrides `QUI__OIDC_CLIENT_SECRET` |
 | `QUI__OIDC_REDIRECT_URL` | Must match the redirect URI allowed by the provider |
 | `QUI__OIDC_DISABLE_BUILT_IN_LOGIN` | When OIDC is enabled, set to `true` to hide the local username/password form |
+| `QUI__OIDC_AUTO_REDIRECT` | When OIDC is enabled, set to `true` to automatically open the provider from the login page. Defaults to `false` |
 | `QUI__OIDC_ALLOWED_SUBJECT` | Only the account with this subject identifier (`sub`) can log in |
 | `QUI__OIDC_ALLOWED_EMAIL` | Only an account with this verified email can log in |
+
+## Automatically open the provider
+
+Set `oidcAutoRedirect = true` in `config.toml` or `QUI__OIDC_AUTO_REDIRECT=true` to skip clicking **OpenID Connect** when you visit the login page while signed out. The default is `false`. The setting works independently of `oidcDisableBuiltInLogin` and does not turn off password login.
+
+To stay on the login page, visit `/login?autoRedirect=0`. If qui is served under a base URL, include it, for example `/qui/login?autoRedirect=0`. Signing out takes you to this manual login page. An expired session still redirects automatically when this setting is on.
 
 ## Redirect URL format
 

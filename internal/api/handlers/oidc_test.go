@@ -152,6 +152,7 @@ func newTestOIDCHandler(t *testing.T, issuer string) *OIDCHandler {
 func TestOIDCConfigDoesNotExposePKCEVerifier(t *testing.T) {
 	discovery := newOIDCDiscoveryServer(t, []string{"S256"})
 	handler := newTestOIDCHandler(t, discovery.URL)
+	handler.config.OIDCAutoRedirect = true
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/auth/oidc/config", nil)
 	rec := httptest.NewRecorder()
@@ -161,6 +162,8 @@ func TestOIDCConfigDoesNotExposePKCEVerifier(t *testing.T) {
 
 	var body OIDCConfigResponse
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	assert.True(t, body.AutoRedirect)
+	assert.False(t, body.DisableBuiltInLogin)
 	assert.NotContains(t, rec.Body.String(), `"state"`)
 
 	var sessionCookie *http.Cookie

@@ -160,6 +160,7 @@ func (c *AppConfig) defaults() {
 	c.viper.SetDefault("oidcClientSecret", "")
 	c.viper.SetDefault("oidcRedirectUrl", "")
 	c.viper.SetDefault("oidcDisableBuiltInLogin", false)
+	c.viper.SetDefault("oidcAutoRedirect", false)
 }
 
 func (c *AppConfig) load(configDirOrPath string) error {
@@ -260,6 +261,7 @@ func (c *AppConfig) loadFromEnv() {
 	c.bindOrReadFromFile("oidcClientSecret", envPrefix+"OIDC_CLIENT_SECRET")
 	c.viper.BindEnv("oidcRedirectUrl", envPrefix+"OIDC_REDIRECT_URL")
 	c.viper.BindEnv("oidcDisableBuiltInLogin", envPrefix+"OIDC_DISABLE_BUILT_IN_LOGIN")
+	c.viper.BindEnv("oidcAutoRedirect", envPrefix+"OIDC_AUTO_REDIRECT")
 	c.viper.BindEnv("oidcAllowedSubject", envPrefix+"OIDC_ALLOWED_SUBJECT")
 	c.viper.BindEnv("oidcAllowedEmail", envPrefix+"OIDC_ALLOWED_EMAIL")
 }
@@ -437,6 +439,7 @@ func (c *AppConfig) hydrateConfigFromViper() {
 	c.Config.OIDCClientSecret = c.viper.GetString("oidcClientSecret")
 	c.Config.OIDCRedirectURL = c.viper.GetString("oidcRedirectUrl")
 	c.Config.OIDCDisableBuiltInLogin = c.viper.GetBool("oidcDisableBuiltInLogin")
+	c.Config.OIDCAutoRedirect = c.viper.GetBool("oidcAutoRedirect")
 	c.Config.OIDCAllowedSubject = c.viper.GetString("oidcAllowedSubject")
 	c.Config.OIDCAllowedEmail = c.viper.GetString("oidcAllowedEmail")
 }
@@ -756,6 +759,10 @@ sessionSecret = "{{ .sessionSecret }}"
 
 # Disable Built-In Login Form (only works when OIDC is enabled)
 #oidcDisableBuiltInLogin = false
+
+# Automatically open the OIDC provider from the login page (only works when OIDC is enabled)
+# Use /login?autoRedirect=0 to sign in manually.
+#oidcAutoRedirect = false
 
 # Only allow one OIDC user to log in, by subject identifier (sub) or by the email
 # address the provider has verified. Set one of the two, not both. When neither

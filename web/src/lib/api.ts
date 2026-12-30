@@ -924,6 +924,7 @@ class ApiClient {
     enabled: boolean
     authorizationUrl: string
     disableBuiltInLogin: boolean
+    autoRedirect: boolean
     issuerUrl: string
     providerUnavailable: boolean
   }> {
@@ -932,9 +933,10 @@ class ApiClient {
         enabled: boolean
         authorizationUrl: string
         disableBuiltInLogin: boolean
+        autoRedirect?: boolean
         issuerUrl: string
       }>("/auth/oidc/config")
-      return { ...config, providerUnavailable: false }
+      return { ...config, autoRedirect: config.autoRedirect === true, providerUnavailable: false }
     } catch (error) {
       if (error instanceof APIError && error.status === 503) {
         const data = error.data as { disableBuiltInLogin?: boolean } | undefined
@@ -942,6 +944,7 @@ class ApiClient {
           enabled: true,
           authorizationUrl: "",
           disableBuiltInLogin: data?.disableBuiltInLogin === true,
+          autoRedirect: false,
           issuerUrl: "",
           providerUnavailable: true,
         }
@@ -951,6 +954,7 @@ class ApiClient {
           enabled: false,
           authorizationUrl: "",
           disableBuiltInLogin: false,
+          autoRedirect: false,
           issuerUrl: "",
           providerUnavailable: false,
         }

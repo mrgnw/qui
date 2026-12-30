@@ -166,6 +166,7 @@ const effectHooks = {
   'src/hooks/useInstanceLayout.ts': 'Tells the app shell which instance the open page shows.',
   'src/hooks/useLastDayPeriod.ts': 'Gives the last 24 hours, and moves them on after each history write while the tab is visible.',
   'src/hooks/useNow.ts': 'Gives the time, and renders again each minute.',
+  'src/hooks/useOIDCRedirect.ts': 'Opens the OIDC provider once.',
   'src/hooks/usePageTitle.ts': 'Passes the title detail and the speeds of the open page to the tab title.',
   'src/hooks/useShortcutListener.ts': 'Attaches the window keydown listener for keyboard shortcuts while the app shell is mounted.',
   'src/hooks/useTabTitle.ts': 'Writes the browser tab title.',

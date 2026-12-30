@@ -153,6 +153,7 @@ type OIDCConfigResponse struct {
 	Enabled             bool   `json:"enabled"`
 	AuthorizationURL    string `json:"authorizationUrl"`
 	DisableBuiltInLogin bool   `json:"disableBuiltInLogin"`
+	AutoRedirect        bool   `json:"autoRedirect"`
 	IssuerURL           string `json:"issuerUrl"`
 }
 
@@ -589,6 +590,7 @@ func (h *OIDCHandler) GetConfigResponse(ctx context.Context) (OIDCConfigResponse
 		Enabled:             cfg.OIDCEnabled,
 		AuthorizationURL:    authURL,
 		DisableBuiltInLogin: cfg.OIDCDisableBuiltInLogin,
+		AutoRedirect:        cfg.OIDCAutoRedirect,
 		IssuerURL:           cfg.OIDCIssuer,
 	}, state, verifier, nil
 }
