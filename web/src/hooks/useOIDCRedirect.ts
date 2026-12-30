@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+import { tryOIDCAutoRedirect } from "@/lib/oidc-auto-redirect"
 import { useCallback, useEffect, useRef } from "react"
 
 export function useOIDCRedirect(automaticURL: string | undefined) {
   const started = useRef(false)
   const redirect = useCallback((url: string, replace = false) => {
-    if (started.current) return
+    if (started.current || (replace && !tryOIDCAutoRedirect())) return
     started.current = true
     if (replace) window.location.replace(url)
     else window.location.assign(url)

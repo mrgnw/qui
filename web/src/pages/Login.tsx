@@ -39,9 +39,9 @@ export function Login() {
   const providerError = search.has("error")
   const code = search.get("code")
   const state = search.get("state")
-  const isCallback = code !== null && state !== null
+  const hasCallbackParams = code !== null || state !== null
   const finishingSignIn = Boolean(code && state) && !providerError && !callbackFailed
-  const skipAutoRedirect = search.get("autoRedirect") === "0" || isCallback || providerError || callbackFailed
+  const skipAutoRedirect = search.get("autoRedirect") === "0" || hasCallbackParams || providerError || callbackFailed
   const { data: setupRequired, isPending: setupCheckPending } = useQuery({
     queryKey: ["setup-required"],
     queryFn: () => api.checkSetupRequired(),
